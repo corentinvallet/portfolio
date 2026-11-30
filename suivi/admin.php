@@ -129,8 +129,8 @@ $token = csrf_token();
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&family=DM+Mono:wght@300;400&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/suivi.css?v=2">
-<script src="/assets/nav.js?v=1" defer></script>
+<link rel="stylesheet" href="/assets/suivi.css?v=4">
+<script src="/assets/nav.js?v=2" defer></script>
 </head>
 <body>
 <?php nav_open(); ?>
@@ -194,7 +194,7 @@ $token = csrf_token();
     </div>
 
     <?php if ($mine): ?>
-    <table>
+    <table class="sites-table">
       <thead><tr><th>Site</th><th class="left">Propriété Search Console</th><th>État</th><th></th></tr></thead>
       <tbody>
       <?php foreach ($mine as $s): ?>

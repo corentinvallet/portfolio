@@ -122,52 +122,100 @@ td.left,th.left{text-align:left}
 .status-off{color:var(--text2)}
 .cards-2{grid-template-columns:repeat(2,1fr)}
 
-/* Menu burger */
-.burger { display: none; }
+/* Menu burger : même style que corentinvallet.fr */
 .nav-right { margin-left: auto; }
-.nav-actions { display: flex; flex-direction: row; align-items: center; gap: 8px; }
+.nav-actions { display: flex; flex-direction: row; align-items: center; gap: 16px; }
 
-@media (max-width: 720px) {
-  .nav { flex-wrap: wrap; }
+/* Interrupteur de thème */
+.toggle-btn {
+  position: relative;
+  width: 44px; height: 24px;
+  padding: 0;
+  font-size: 0; color: transparent;   /* masque le ☽ / ☀︎ écrit par le JS des pages */
+  background: var(--tag-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background var(--t);
+}
+[data-theme="dark"] .toggle-btn { background: var(--accent); }
+.toggle-btn::after {
+  content: '';
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform var(--t);
+}
+[data-theme="dark"] .toggle-btn::after { transform: translateX(20px); }
 
-  .burger {
-    display: inline-flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 5px;
-    width: 44px;
-    height: 44px;
-    padding: 0 11px;
-    background: transparent;
-    border: 1px solid var(--border);
-    border-radius: 2px;
-    cursor: pointer;
-  }
-  .burger span {
-    display: block;
-    height: 2px;
-    background: var(--text);
-    transition: transform .2s, opacity .2s;
-  }
-  .burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-  .burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
-  .burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+/* Burger (caché sur desktop) */
+.burger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.burger span {
+  display: block;
+  width: 100%;
+  height: 2px;
+  background: var(--text);
+  transition: transform .3s ease, opacity .3s ease;
+}
+.burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
-  .nav .nav-actions { order: 2; margin-left: auto; }
+@media (max-width: 900px) {
+  .nav { padding-left: 20px; padding-right: 20px; }
+  .burger { display: flex; }
+  .nav .nav-actions { margin-left: auto; }
 
+  /* Panneau sous la barre */
   .nav .nav-right {
-    order: 3;
+    position: absolute;
+    top: 100%; left: 0; right: 0;
     margin-left: 0;
-    display: none;
-    flex-basis: 100%;
     flex-direction: column;
     align-items: stretch;
-    gap: 4px;
-    padding: 12px 0 4px;
-    border-top: 1px solid var(--border);
+    gap: 0;
+    background: var(--bg);
+    max-height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    transition: max-height .35s ease, visibility 0s linear .35s;
   }
-  .nav .nav-right.is-open { display: flex; }
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .nav .nav-right {
+      background: color-mix(in srgb, var(--bg) 96%, transparent);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+    }
+  }
+  .nav .nav-right.is-open {
+    max-height: 400px;
+    visibility: visible;
+    border-bottom: 1px solid var(--border);
+    transition: max-height .35s ease, visibility 0s;
+  }
 
-  .nav .nav-right select { width: 100%; max-width: 100%; }
-  .nav .nav-right .nav-link { display: block; padding: 12px 0; }
+  .nav .nav-right .nav-link { display: block; width: 100%; padding: 16px 24px; text-align: center; }
+  .nav .nav-right select { width: calc(100% - 48px); margin: 12px 24px 4px; }
+}
+/* Admin : tableau des sites empilé sur mobile */
+@media (max-width: 720px) {
+  .sites-table, .sites-table tbody, .sites-table tr, .sites-table td { display: block; width: 100%; }
+  .sites-table thead { display: none; }
+  .sites-table tr { padding: 18px 0; border-top: 1px solid var(--border); }
+  .sites-table td { padding: 4px 0; border-top: 0; text-align: left; }
+  .sites-table td:first-child { padding-right: 0; }
+  .sites-table .copy-btn { white-space: nowrap; }
 }
