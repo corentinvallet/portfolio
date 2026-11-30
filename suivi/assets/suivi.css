@@ -122,9 +122,10 @@ td.left,th.left{text-align:left}
 .status-off{color:var(--text2)}
 .cards-2{grid-template-columns:repeat(2,1fr)}
 
-
 /* Menu burger */
 .burger { display: none; }
+.nav-right { margin-left: auto; }
+.nav-actions { display: flex; flex-direction: row; align-items: center; gap: 8px; }
 
 @media (max-width: 720px) {
   .nav { flex-wrap: wrap; }
@@ -137,7 +138,6 @@ td.left,th.left{text-align:left}
     width: 44px;
     height: 44px;
     padding: 0 11px;
-    margin-left: auto;
     background: transparent;
     border: 1px solid var(--border);
     border-radius: 2px;
@@ -153,7 +153,11 @@ td.left,th.left{text-align:left}
   .burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
   .burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
+  .nav .nav-actions { order: 2; margin-left: auto; }
+
   .nav .nav-right {
+    order: 3;
+    margin-left: 0;
     display: none;
     flex-basis: 100%;
     flex-direction: column;
@@ -166,5 +170,4 @@ td.left,th.left{text-align:left}
 
   .nav .nav-right select { width: 100%; max-width: 100%; }
   .nav .nav-right .nav-link { display: block; padding: 12px 0; }
-  .nav .nav-right .icon-btn { align-self: flex-start; }
 }
