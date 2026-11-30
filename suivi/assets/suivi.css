@@ -121,3 +121,50 @@ td.left,th.left{text-align:left}
 .status-on{color:var(--up)}
 .status-off{color:var(--text2)}
 .cards-2{grid-template-columns:repeat(2,1fr)}
+
+
+/* Menu burger */
+.burger { display: none; }
+
+@media (max-width: 720px) {
+  .nav { flex-wrap: wrap; }
+
+  .burger {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 44px;
+    height: 44px;
+    padding: 0 11px;
+    margin-left: auto;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    cursor: pointer;
+  }
+  .burger span {
+    display: block;
+    height: 2px;
+    background: var(--text);
+    transition: transform .2s, opacity .2s;
+  }
+  .burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+  .burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  .nav .nav-right {
+    display: none;
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 12px 0 4px;
+    border-top: 1px solid var(--border);
+  }
+  .nav .nav-right.is-open { display: flex; }
+
+  .nav .nav-right select { width: 100%; max-width: 100%; }
+  .nav .nav-right .nav-link { display: block; padding: 12px 0; }
+  .nav .nav-right .icon-btn { align-self: flex-start; }
+}
