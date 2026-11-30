@@ -24,7 +24,7 @@ $sites = $st->fetchAll();
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&family=DM+Mono:wght@300;400&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/suivi.css?v=1">
+<link rel="stylesheet" href="/assets/suivi.css?v=2">
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#c45c2a">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -38,7 +38,10 @@ $sites = $st->fetchAll();
     <img src="https://www.corentinvallet.fr/Photos/Logo%20sans%20texte.png" alt="">
     <span>Corentin <em>Vallet</em></span>
   </a>
-  <div class="nav-right">
+  <button class="burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav-menu">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="nav-right" id="nav-menu">
     <?php if (count($sites) > 1): ?>
       <select id="site" aria-label="Site à afficher">
         <?php foreach ($sites as $s): ?>
@@ -546,5 +549,20 @@ $sites = $st->fetchAll();
   </script>
 <?php endif; ?>
 </main>
+<script>
+(function () {
+  var btn = document.getElementById('burger'), menu = document.getElementById('nav-menu');
+  if (!btn || !menu) return;
+  function setOpen(open) {
+    menu.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+  }
+  btn.addEventListener('click', function () { setOpen(!menu.classList.contains('is-open')); });
+  menu.addEventListener('click', function (e) { if (e.target.closest('a')) setOpen(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+  window.matchMedia('(min-width: 721px)').addEventListener('change', function () { setOpen(false); });
+})();
+</script>
 </body>
 </html>
