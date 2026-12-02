@@ -25,7 +25,7 @@ $sites = $st->fetchAll();
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&family=DM+Mono:wght@300;400&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/suivi.css?v=4">
+<link rel="stylesheet" href="/assets/suivi.css?v=5">
 <script src="/assets/nav.js?v=2" defer></script>
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#c45c2a">
@@ -36,15 +36,6 @@ $sites = $st->fetchAll();
 </head>
 <body>
 <?php nav_open(); ?>
-    <?php if (count($sites) > 1): ?>
-      <select id="site" aria-label="Site à afficher">
-        <?php foreach ($sites as $s): ?>
-          <option value="<?= (int)$s['id'] ?>"><?= h($s['domain']) ?><?= $s['owner'] ? ' (' . h($s['owner']) . ')' : '' ?></option>
-        <?php endforeach; ?>
-      </select>
-    <?php elseif ($sites): ?>
-      <input type="hidden" id="site" value="<?= (int)$sites[0]['id'] ?>">
-    <?php endif; ?>
     <?php if (!empty($client['is_admin'])): ?><a class="nav-link" href="/admin.php">Clients</a><?php endif; ?>
     <a class="nav-link" href="/compte.php">Mon compte</a>
     <a class="nav-link" href="/logout.php">Déconnexion</a>
@@ -57,6 +48,17 @@ $sites = $st->fetchAll();
   <p class="lede">Aucun site n'est encore rattaché à votre compte. Écrivez-moi à
     <a href="mailto:contact@corentinvallet.fr">contact@corentinvallet.fr</a> et je m'en occupe.</p>
 <?php else: ?>
+  <?php if (count($sites) > 1): ?>
+    <div class="site-picker">
+      <select id="site" aria-label="Site à afficher">
+        <?php foreach ($sites as $s): ?>
+          <option value="<?= (int)$s['id'] ?>"><?= h($s['domain']) ?><?= $s['owner'] ? ' (' . h($s['owner']) . ')' : '' ?></option>
+        <?php endforeach; ?>
+      </select>
+    </div>
+  <?php else: ?>
+    <input type="hidden" id="site" value="<?= (int)$sites[0]['id'] ?>">
+  <?php endif; ?>
   <section>
     <div class="eyebrow" id="domain">Suivi de votre site</div>
     <h1 id="headline">Chargement des chiffres…</h1>

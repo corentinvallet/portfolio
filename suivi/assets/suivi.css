@@ -219,3 +219,21 @@ td.left,th.left{text-align:left}
   .sites-table td:first-child { padding-right: 0; }
   .sites-table .copy-btn { white-space: nowrap; }
 }
+
+/* Choix du site en tête du tableau de bord */
+.site-picker { margin-bottom: 28px; }
+.site-picker select {
+  width: 100%;
+  max-width: 420px;
+  padding: 12px 14px;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+}
+@media (max-width: 900px) {
+  .site-picker select { max-width: none; }
+  /* Menu burger ouvert : fond opaque */
+  .nav:has(.nav-right.is-open) { background: var(--surface); }
+}
