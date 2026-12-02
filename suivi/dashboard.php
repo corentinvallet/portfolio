@@ -5,11 +5,11 @@ $client = require_login();
 
 if (!empty($client['is_admin'])) {
   // L'administrateur voit les sites de tous les clients
-  $st = db()->query('SELECT s.id, s.domain, c.name AS owner
+  $st = db()->query('SELECT s.id, s.domain, s.gsc_property, c.name AS owner
                      FROM sites s JOIN clients c ON c.id = s.client_id
                      WHERE s.active = 1 ORDER BY s.domain');
 } else {
-  $st = db()->prepare('SELECT id, domain, NULL AS owner FROM sites WHERE client_id = ? AND active = 1 ORDER BY domain');
+  $st = db()->prepare('SELECT id, domain, gsc_property, NULL AS owner FROM sites WHERE client_id = ? AND active = 1 ORDER BY domain');
   $st->execute([$client['id']]);
 }
 $sites = $st->fetchAll();
@@ -25,7 +25,7 @@ $sites = $st->fetchAll();
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&family=DM+Mono:wght@300;400&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/suivi.css?v=5">
+<link rel="stylesheet" href="/assets/suivi.css?v=6">
 <script src="/assets/nav.js?v=2" defer></script>
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#c45c2a">
@@ -52,12 +52,12 @@ $sites = $st->fetchAll();
     <div class="site-picker">
       <select id="site" aria-label="Site à afficher">
         <?php foreach ($sites as $s): ?>
-          <option value="<?= (int)$s['id'] ?>"><?= h($s['domain']) ?><?= $s['owner'] ? ' (' . h($s['owner']) . ')' : '' ?></option>
+          <option value="<?= (int)$s['id'] ?>" data-gsc="<?= h((string)$s['gsc_property']) ?>"><?= h($s['domain']) ?><?= $s['owner'] ? ' (' . h($s['owner']) . ')' : '' ?></option>
         <?php endforeach; ?>
       </select>
     </div>
   <?php else: ?>
-    <input type="hidden" id="site" value="<?= (int)$sites[0]['id'] ?>">
+    <input type="hidden" id="site" value="<?= (int)$sites[0]['id'] ?>" data-gsc="<?= h((string)$sites[0]['gsc_property']) ?>">
   <?php endif; ?>
   <section>
     <div class="eyebrow" id="domain">Suivi de votre site</div>
@@ -111,6 +111,11 @@ $sites = $st->fetchAll();
     <h2>Google</h2>
     <div class="chart"><canvas id="chart" role="img" aria-label="Courbe des visites et des apparitions dans Google"></canvas></div>
     <p class="note" id="chartNote"></p>
+    <?php if (!empty($client['is_admin'])): ?>
+      <p style="margin:16px 0 0">
+        <a class="btn btn-ghost" id="gsc-link" href="https://search.google.com/search-console" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Ouvrir la Search Console ↗</a>
+      </p>
+    <?php endif; ?>
   </section>
 
   <section class="panel">
@@ -317,6 +322,14 @@ $sites = $st->fetchAll();
     } else setDelta('d-position', 'vs période précédente : –', '');
 
     drawChart(d);
+
+    const link = $('gsc-link');
+    if (link) {
+      const el = $('site');
+      const gsc = (el.tagName === 'SELECT' ? el.selectedOptions[0] : el).dataset.gsc;
+      link.href = 'https://search.google.com/search-console'
+        + (gsc ? '?resource_id=' + encodeURIComponent(gsc) : '');
+    }
 
     {
       // Les visites sont mesurées en direct : si la période se termine au dernier jour
