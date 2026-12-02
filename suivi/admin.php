@@ -79,6 +79,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         flash('ok', 'Site mis à jour.');
         break;
 
+      case 'delete_site':
+        $sid = (int)($_POST['site_id'] ?? 0);
+        $pdo->beginTransaction();
+        try {
+          foreach (['gsc_daily', 'gsc_queries', 'uptime_checks', 'pagespeed', 'hits'] as $table) {
+            $pdo->prepare("DELETE FROM $table WHERE site_id = ?")->execute([$sid]);
+          }
+          $pdo->prepare('DELETE FROM sites WHERE id = ?')->execute([$sid]);
+          $pdo->commit();
+        } catch (Throwable $e) {
+          $pdo->rollBack();
+          throw $e;
+        }
+        flash('ok', 'Site et historique supprimés.');
+        break;
+
       case 'reset_password':
         $st = $pdo->prepare('SELECT id, name, email FROM clients WHERE id = ?');
         $st->execute([(int)($_POST['client_id'] ?? 0)]);
@@ -209,6 +225,12 @@ $token = csrf_token();
               <input type="hidden" name="action" value="toggle_site">
               <input type="hidden" name="site_id" value="<?= (int)$s['id'] ?>">
               <button class="btn btn-ghost btn-sm" type="submit"><?= $s['active'] ? 'Désactiver' : 'Réactiver' ?></button>
+            </form>
+            <form method="post" style="margin-top:8px" onsubmit="return confirm('Supprimer <?= h($s['domain']) ?> et tout son historique ? Action définitive.')">
+              <input type="hidden" name="csrf" value="<?= h($token) ?>">
+              <input type="hidden" name="action" value="delete_site">
+              <input type="hidden" name="site_id" value="<?= (int)$s['id'] ?>">
+              <button class="btn btn-ghost btn-sm" type="submit" style="color:#e5604d">Supprimer</button>
             </form>
           </td>
         </tr>
