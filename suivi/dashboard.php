@@ -182,6 +182,9 @@ $sites = $st->fetchAll();
       <div class="value" id="h-sp">–</div>
       <div class="delta" id="h-sp-d"></div>
       <p class="hint" id="h-sp-h"></p>
+      <p style="margin:16px 0 0">
+        <a class="btn btn-ghost" id="psi-link" href="https://pagespeed.web.dev/" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Voir le détail ↗</a>
+      </p>
     </div>
     <div class="card">
       <div class="label">Certificat HTTPS</div>
@@ -322,6 +325,8 @@ $sites = $st->fetchAll();
     } else setDelta('d-position', 'vs période précédente : –', '');
 
     drawChart(d);
+    $('psi-link').href = 'https://pagespeed.web.dev/analysis?url='
+      + encodeURIComponent('https://' + d.site.domain + '/') + '&form_factor=mobile';
 
     const link = $('gsc-link');
     if (link) {
