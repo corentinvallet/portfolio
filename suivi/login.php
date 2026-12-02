@@ -18,6 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($c && password_verify($pass, $c['password_hash'])) {
       session_regenerate_id(true);
       $_SESSION['client_id'] = (int)$c['id'];
+      $_SESSION['pw'] = hash('sha256', $c['password_hash']);
       header('Location: /dashboard.php');
       exit;
     }

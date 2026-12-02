@@ -30,9 +30,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($new === $cur) {
       $error = 'Choisissez un mot de passe différent de l\'actuel.';
     } else {
+      $newHash = password_hash($new, PASSWORD_DEFAULT);
       db()->prepare('UPDATE clients SET password_hash = ?, must_change = 0 WHERE id = ?')
-          ->execute([password_hash($new, PASSWORD_DEFAULT), $client['id']]);
+          ->execute([$newHash, $client['id']]);
       session_regenerate_id(true);
+      $_SESSION['pw'] = hash('sha256', $newHash);
       $done = true;
       $first = false;
     }
