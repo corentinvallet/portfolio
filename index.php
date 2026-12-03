@@ -60,7 +60,9 @@
       --border:   rgba(0,0,0,0.10);
       --text:     #1a1714;
       --text2:    #5a5046;
-      --accent:   #c45c2a;
+      --accent:   #a84a1e;
+      --accent-hover: #8a3c18;
+      --on-accent: #ffffff;
       --accent2:  #e8a97e;
       --tag-bg:   #ecdfd3;
       --tag-text: #7a3d1e;
@@ -82,6 +84,8 @@
       --text:     #f0ebe3;
       --text2:    #9e9080;
       --accent:   #e07848;
+      --accent-hover: #e8a97e;
+      --on-accent: #141210;
       --accent2:  #c45c2a;
       --tag-bg:   #2e2319;
       --tag-text: #e0a070;
@@ -241,7 +245,7 @@
       align-items: center;
       gap: 12px;
       background: var(--accent);
-      color: #fff;
+      color: var(--on-accent);
       padding: 14px 28px;
       border-radius: 2px;
       font-size: 0.82rem;
@@ -251,7 +255,7 @@
       text-decoration: none;
       transition: background 0.2s, transform 0.2s;
     }
-    .hero-cta:hover { background: var(--accent2); transform: translateY(-2px); }
+    .hero-cta:hover { background: var(--accent-hover); transform: translateY(-2px); }
     .hero-cta svg { width: 16px; height: 16px; }
     .hero-ctas {
       display: flex;
@@ -386,7 +390,7 @@
       font-size: 3rem;
       font-weight: 300;
       color: var(--accent);
-      opacity: 0.4;
+      opacity: 0.85;
       line-height: 1;
       margin-bottom: 18px;
       letter-spacing: -0.05em;
@@ -523,7 +527,7 @@
     .preview-btn {
       opacity: 0;
       background: #fff;
-      color: var(--accent);
+      color: #a84a1e;
       border: none;
       padding: 10px 22px;
       font-family: 'Syne', sans-serif;
@@ -748,7 +752,7 @@
       text-decoration: none;
       transition: gap 0.2s, color 0.2s;
     }
-    .sector-link:hover { gap: 12px; color: var(--accent2); }
+    .sector-link:hover { gap: 12px; color: var(--accent-hover); }
 
     /* ── MODAL ── */
     .modal-overlay {
@@ -971,7 +975,7 @@
     .form-btn {
       width: 100%;
       background: var(--accent);
-      color: #fff;
+      color: var(--on-accent);
       border: none;
       padding: 14px;
       border-radius: 2px;
@@ -983,7 +987,7 @@
       cursor: pointer;
       transition: background 0.2s;
     }
-    .form-btn:hover { background: var(--accent2); }
+    .form-btn:hover { background: var(--accent-hover); }
 
     /* ── FOOTER ── */
     footer {
@@ -1200,6 +1204,7 @@
   </symbol>
 </svg>
 <?php $home = true; include __DIR__ . '/inc/nav.php'; ?>
+<main>
 <!-- HERO -->
 <div class="hero">
   <div class="hero-left">
@@ -1388,7 +1393,7 @@
       <!-- ══ RESTAURATEURS ══ -->
       <div class="sector-card fade-up">
         <div class="sector-card-header">
-          <span class="sector-card-icon"><img src="Photos/restaurant.png" alt="Restaurateurs"></span>
+          <span class="sector-card-icon"><img src="Photos/restaurant.png" alt=""></span>
           <div>
             <div class="sector-card-title">Restaurateurs</div>
             <div class="sector-card-sub">Le Zinc — Bistrot parisien</div>
@@ -1419,7 +1424,7 @@
 
         <div class="tab-body">
           <p class="tab-desc">Identité visuelle forte, carte du jour mise en avant, réservation intégrée côté client ; mise à jour de la carte, gestion des réservations et suivi des avis côté admin. Atmosphère conviviale et authentique, pensée pour donner envie de pousser la porte.</p>
-          <a href="demo/demo-zinc.php" class="sector-link">
+          <a href="demo/demo-zinc.php" class="sector-link" aria-label="Découvrir la démo complète Le Zinc">
             Découvrir la démo complète
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
           </a>
@@ -1429,7 +1434,7 @@
       <!-- ══ ARTISANS ══ -->
       <div class="sector-card fade-up">
         <div class="sector-card-header">
-          <span class="sector-card-icon"><img src="Photos/macon.png" alt="Maçons"></span>
+          <span class="sector-card-icon"><img src="Photos/macon.png" alt=""></span>
           <div>
             <div class="sector-card-title">Artisans</div>
             <div class="sector-card-sub">Pierrard Maçonnerie</div>
@@ -1460,7 +1465,7 @@
 
         <div class="tab-body">
           <p class="tab-desc">Galerie de chantiers, devis en ligne, témoignages clients et labels mis en avant côté client ; ajout de réalisations, suivi des demandes de devis et mise à jour des services côté admin. Un site qui inspire confiance avant même le premier appel.</p>
-          <a href="demo/demo-pierrard.php" class="sector-link">
+          <a href="demo/demo-pierrard.php" class="sector-link" aria-label="Découvrir la démo complète Pierrard Maçonnerie">
             Découvrir la démo complète
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
           </a>
@@ -1470,7 +1475,7 @@
       <!-- ══ COMMERCES ══ -->
       <div class="sector-card fade-up">
         <div class="sector-card-header">
-          <span class="sector-card-icon"><img src="Photos/commerce.png" alt="Commerces"></span>
+          <span class="sector-card-icon"><img src="Photos/commerce.png" alt=""></span>
           <div>
             <div class="sector-card-title">Commerces</div>
             <div class="sector-card-sub">TerraLoc — Location de matériel</div>
@@ -1501,7 +1506,7 @@
 
         <div class="tab-body">
           <p class="tab-desc">Catalogue de location filtrable, avis clients, formulaire de réservation côté client ; gestion du catalogue, des photos et des avis côté admin. Un site conçu pour simplifier la prise de contact.</p>
-          <a href="demo/demo-terraloc.php" class="sector-link">
+          <a href="demo/demo-terraloc.php" class="sector-link" aria-label="Découvrir la démo complète TerraLoc">
             Découvrir la démo complète
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
           </a>
@@ -1589,15 +1594,15 @@
 
       <div class="contact-form" id="contact-form-wrap">
         <div class="form-group">
-          <label class="form-label">Votre nom</label>
+          <label class="form-label" for="f-name">Votre nom</label>
           <input type="text" name="name" id="f-name" class="form-input" placeholder="Marie Dupont" required />
         </div>
         <div class="form-group">
-          <label class="form-label">Email</label>
+          <label class="form-label" for="f-email">Email</label>
           <input type="email" name="email" id="f-email" class="form-input" placeholder="marie@exemple.fr" required />
         </div>
         <div class="form-group">
-          <label class="form-label">Votre activité</label>
+          <label class="form-label" for="f-activite">Votre activité</label>
           <select name="activite" id="f-activite" class="form-select">
             <option value="">Choisissez…</option>
             <option>Artiste / Créatif</option>
@@ -1608,7 +1613,7 @@
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label">Votre message</label>
+          <label class="form-label" for="f-message">Votre message</label>
           <textarea name="message" id="f-message" class="form-textarea" placeholder="Parlez-moi de votre projet, de ce que vous faites, de vos besoins…" required></textarea>
         </div>
         <button class="form-btn" id="form-submit-btn" type="button" onclick="submitForm()">Envoyer le message →</button>
@@ -1618,6 +1623,8 @@
     </div>
   </div>
 </section>
+
+</main>
 
 <!-- FOOTER -->
 <footer>
@@ -1682,11 +1689,11 @@
     set('contact-intro',  data.contact_intro);
     if (data.contact_email) {
       const el = document.getElementById('contact-email');
-      if (el) { el.textContent = data.contact_email; el.href = 'mailto:' + data.contact_email; }
+      if (el) { el.querySelector('.contact-link-text').textContent = data.contact_email; el.href = 'mailto:' + data.contact_email; }
     }
     if (data.contact_tel) {
       const el = document.getElementById('contact-tel');
-      if (el) { el.textContent = data.contact_tel; el.href = 'tel:' + data.contact_tel.replace(/\s/g,''); }
+      if (el) { el.querySelector('.contact-link-text').textContent = data.contact_tel; el.href = 'tel:' + data.contact_tel.replace(/\s/g,''); }
     }
 
     /* — Footer — */
