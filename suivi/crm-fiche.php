@@ -59,7 +59,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       db()->prepare('UPDATE crm_contacts SET next_date = ? WHERE id = ?')->execute([$date, $id]);
       crm_flash($url, 'ok', 'Relance repoussée au ' . crm_day($date) . '.');
 
-    case 'delete':
+    case 'renommer':
+      $action = crm_post('next_action');
+      if (mb_strlen($action) > 190) crm_flash($url, 'error', 'Libellé trop long (190 caractères maximum).');
+      db()->prepare('UPDATE crm_contacts SET next_action = ? WHERE id = ?')->execute([$action, $id]);
+      crm_flash($url, 'ok', 'Libellé modifié.');
+
+    case 'delete_echange':
+      db()->prepare('DELETE FROM crm_echanges WHERE id = ? AND contact_id = ?')->execute([(int)crm_post('echange_id'), $id]);
+      crm_flash($url, 'ok', 'Échange supprimé.');
       db()->prepare('DELETE FROM crm_echanges WHERE contact_id = ?')->execute([$id]);
       db()->prepare('DELETE FROM crm_contacts WHERE id = ?')->execute([$id]);
       crm_flash('/crm.php', 'ok', 'Fiche supprimée.');
@@ -90,7 +98,12 @@ crm_head($c['company']);
     <section class="panel">
     <h2>Prochaine relance</h2>
     <?php if ($c['next_date']): ?>
-      <p class="<?= $c['next_date'] < date('Y-m-d') ? 'crm-late' : '' ?>"><?= h(crm_day($c['next_date'])) ?> : <?= h($c['next_action'] ?: 'Relancer') ?></p>
+      <form method="post" class="inline-form" style="margin:0 0 12px">
+        <input type="hidden" name="csrf" value="<?= $token ?>">
+        <input type="hidden" name="action" value="renommer">
+        <input name="next_action" value="<?= h($c['next_action']) ?>" aria-label="Libellé de la relance" maxlength="190">
+        <button class="btn btn-ghost btn-sm" type="submit">Modifier le libellé</button>
+      </form>
       <form method="post" class="inline-form">
         <input type="hidden" name="csrf" value="<?= $token ?>">
         <input type="hidden" name="action" value="repousser">
