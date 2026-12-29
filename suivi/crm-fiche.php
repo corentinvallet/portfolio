@@ -98,7 +98,7 @@ crm_head($c['company']);
     <section class="panel">
     <h2>Prochaine relance</h2>
     <?php if ($c['next_date']): ?>
-      <form method="post" class="inline-form" style="margin:0 0 12px">
+      <p class="<?= $c['next_date'] < date('Y-m-d') ? 'crm-late' : '' ?>">Prévue le <?= h(crm_day($c['next_date'])) ?></p>
         <input type="hidden" name="csrf" value="<?= $token ?>">
         <input type="hidden" name="action" value="renommer">
         <input name="next_action" value="<?= h($c['next_action']) ?>" aria-label="Libellé de la relance" maxlength="190">
