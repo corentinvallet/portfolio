@@ -1,0 +1,22 @@
+/* CRM : complète suivi.css */
+.wrap .panel.flash{margin-top:24px}
+.crm-list{list-style:none;margin:0;padding:0}
+.crm-list li{display:grid;grid-template-columns:2fr 2fr 1fr;gap:4px 16px;padding:13px 0;border-top:1px solid var(--border);font-size:14px;color:var(--text2);overflow-wrap:anywhere}
+.crm-list a{font:400 16.5px/1.4 Fraunces,serif;color:var(--text)}
+.crm-late{color:var(--down);font-weight:600}
+.crm-pipe{display:flex;flex-wrap:wrap;gap:8px;margin:32px 0 16px}
+.crm-pipe a{text-decoration:none}
+.crm-search{margin:0 0 16px}
+.crm-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:18px 0}
+.crm-grid label{display:grid;gap:6px;font:400 11px/1.4 "DM Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--text2)}
+.crm-grid input,.crm-grid select{width:100%;min-width:0}
+details summary{cursor:pointer;font:300 1.6rem/1.2 Fraunces,serif}
+.crm-contact{display:flex;flex-wrap:wrap;gap:8px}
+.crm-contact a{text-decoration:none}
+.crm-add{display:grid;gap:10px;justify-items:start;margin-bottom:20px}
+.crm-add-head{display:flex;flex-wrap:wrap;gap:10px}
+textarea{width:100%;font:400 14px/1.5 Syne,sans-serif;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:2px;padding:10px 12px;resize:vertical}
+.crm-event{padding:16px 0;border-top:1px solid var(--border)}
+.crm-event p{margin:8px 0;overflow-wrap:anywhere}
+.crm-del{background:none;border:0;padding:0;cursor:pointer;font:400 12px Syne,sans-serif;color:var(--text2);text-decoration:underline}
+@media (max-width:600px){.crm-list li,.crm-grid{grid-template-columns:1fr}}
