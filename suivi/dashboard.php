@@ -36,7 +36,7 @@ $sites = $st->fetchAll();
 </head>
 <body>
 <?php nav_open(); ?>
-    <?php if (!empty($client['is_admin'])): ?><a class="nav-link" href="/admin.php">Clients</a><?php endif; ?>
+    <?php if (!empty($client['is_admin'])): ?><a class="nav-link" href="/crm.php">Prospects</a><a class="nav-link" href="/admin.php">Clients</a><?php endif; ?>
     <a class="nav-link" href="/compte.php">Mon compte</a>
     <a class="nav-link" href="/logout.php">Déconnexion</a>
 <?php nav_close(); ?>

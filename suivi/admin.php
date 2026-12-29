@@ -150,6 +150,7 @@ $token = csrf_token();
 </head>
 <body>
 <?php nav_open(); ?>
+    <a class="nav-link" href="/crm.php">Prospects</a>
     <a class="nav-link" href="/dashboard.php">Tableau de bord</a>
     <a class="nav-link" href="/logout.php">Déconnexion</a>
 <?php nav_close(); ?>
