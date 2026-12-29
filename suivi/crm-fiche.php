@@ -68,6 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     case 'delete_echange':
       db()->prepare('DELETE FROM crm_echanges WHERE id = ? AND contact_id = ?')->execute([(int)crm_post('echange_id'), $id]);
       crm_flash($url, 'ok', 'Échange supprimé.');
+    case 'delete':
       db()->prepare('DELETE FROM crm_echanges WHERE contact_id = ?')->execute([$id]);
       db()->prepare('DELETE FROM crm_contacts WHERE id = ?')->execute([$id]);
       crm_flash('/crm.php', 'ok', 'Fiche supprimée.');
@@ -99,6 +100,7 @@ crm_head($c['company']);
     <h2>Prochaine relance</h2>
     <?php if ($c['next_date']): ?>
       <p class="<?= $c['next_date'] < date('Y-m-d') ? 'crm-late' : '' ?>">Prévue le <?= h(crm_day($c['next_date'])) ?></p>
+      <form method="post" class="inline-form" style="margin:0 0 12px">
         <input type="hidden" name="csrf" value="<?= $token ?>">
         <input type="hidden" name="action" value="renommer">
         <input name="next_action" value="<?= h($c['next_action']) ?>" aria-label="Libellé de la relance" maxlength="190">
