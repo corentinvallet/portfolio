@@ -34,24 +34,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           ->execute([$id, $day, $kind, $body]);
       crm_flash($url, 'ok', 'Échange ajouté.');
 
-    case 'relance':
+        case 'relance':
       $action = crm_post('next_action');
       $date   = crm_date(crm_post('next_date'));
       if (!$date || mb_strlen($action) > 190) crm_flash($url, 'error', 'Indiquez une date (et une action de 190 caractères maximum).');
+      if (crm_post('faite') === '1' && $c['next_date']) {
+        db()->prepare('INSERT INTO crm_echanges (contact_id, happened, kind, body) VALUES (?, ?, ?, ?)')
+            ->execute([$id, date('Y-m-d'), 'note', 'Relance faite : ' . ($c['next_action'] ?: 'relancer')]);
+      }
       db()->prepare('UPDATE crm_contacts SET next_action = ?, next_date = ? WHERE id = ?')->execute([$action, $date, $id]);
       crm_flash($url, 'ok', 'Relance programmée.');
 
-    case 'relance_faite':
-      if ($c['next_date']) {
-        db()->prepare('INSERT INTO crm_echanges (contact_id, happened, kind, body) VALUES (?, ?, ?, ?)')
-            ->execute([$id, date('Y-m-d'), 'note', 'Relance faite : ' . ($c['next_action'] ?: 'relancer')]);
-        db()->prepare("UPDATE crm_contacts SET next_action = '', next_date = NULL WHERE id = ?")->execute([$id]);
+    case 'repousser':
+      $delais = ['jour' => '+1 day', 'semaine' => '+1 week', 'mois' => '+1 month'];
+      $choix  = crm_post('delai');
+      if (isset($delais[$choix])) {
+        /* Une relance en retard repart d'aujourd'hui */
+        $base = max($c['next_date'] ?: date('Y-m-d'), date('Y-m-d'));
+        $date = date('Y-m-d', strtotime($base . ' ' . $delais[$choix]));
+      } else {
+        $date = crm_date(crm_post('autre_date'));
       }
-      crm_flash($url, 'ok', 'Relance notée dans l\'historique.');
-
-    case 'delete_echange':
-      db()->prepare('DELETE FROM crm_echanges WHERE id = ? AND contact_id = ?')->execute([(int)crm_post('echange_id'), $id]);
-      crm_flash($url, 'ok', 'Échange supprimé.');
+      if (!$date) crm_flash($url, 'error', 'Choisissez la nouvelle date.');
+      db()->prepare('UPDATE crm_contacts SET next_date = ? WHERE id = ?')->execute([$date, $id]);
+      crm_flash($url, 'ok', 'Relance repoussée au ' . crm_day($date) . '.');
 
     case 'delete':
       db()->prepare('DELETE FROM crm_echanges WHERE contact_id = ?')->execute([$id]);
@@ -81,21 +87,27 @@ crm_head($c['company']);
   </p>
   <?php crm_show_flash($flash); ?>
 
-  <section class="panel">
+    <section class="panel">
     <h2>Prochaine relance</h2>
     <?php if ($c['next_date']): ?>
       <p class="<?= $c['next_date'] < date('Y-m-d') ? 'crm-late' : '' ?>"><?= h(crm_day($c['next_date'])) ?> : <?= h($c['next_action'] ?: 'Relancer') ?></p>
-      <form method="post">
+      <form method="post" class="inline-form">
         <input type="hidden" name="csrf" value="<?= $token ?>">
-        <input type="hidden" name="action" value="relance_faite">
-        <button class="btn btn-ghost btn-sm" type="submit">Marquer comme faite</button>
+        <input type="hidden" name="action" value="repousser">
+        <span class="label">Repousser</span>
+        <button class="btn btn-ghost btn-sm" name="delai" value="jour">+1 jour</button>
+        <button class="btn btn-ghost btn-sm" name="delai" value="semaine">+1 semaine</button>
+        <button class="btn btn-ghost btn-sm" name="delai" value="mois">+1 mois</button>
+        <input name="autre_date" type="date" aria-label="Autre date">
+        <button class="btn btn-ghost btn-sm" name="delai" value="date">À cette date</button>
       </form>
     <?php endif; ?>
     <form method="post" class="inline-form">
       <input type="hidden" name="csrf" value="<?= $token ?>">
       <input type="hidden" name="action" value="relance">
-      <input name="next_action" placeholder="Que faire ? (rappeler, envoyer le devis…)" aria-label="Action" maxlength="190">
+      <input name="next_action" placeholder="Nouvelle action (rappeler, envoyer le devis…)" aria-label="Action" maxlength="190">
       <input name="next_date" type="date" aria-label="Échéance" required>
+      <?php if ($c['next_date']): ?><label><input type="checkbox" name="faite" value="1"> La relance actuelle est faite</label><?php endif; ?>
       <button class="btn btn-primary btn-sm" type="submit">Programmer</button>
     </form>
   </section>

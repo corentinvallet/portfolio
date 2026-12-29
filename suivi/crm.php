@@ -24,7 +24,8 @@ $q     = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
 
 /* Relances en retard, du jour et des 7 prochains jours */
 $st = db()->prepare("SELECT id, company, next_action, next_date FROM crm_contacts
-                     WHERE next_date IS NOT NULL AND next_date <= ? ORDER BY next_date, company");
+                     WHERE next_date <= ? OR (next_date IS NULL AND stage NOT IN ('gagne', 'perdu'))
+                     ORDER BY next_date, company");
 $st->execute([date('Y-m-d', strtotime('+7 days'))]);
 $todo = $st->fetchAll();
 
@@ -61,7 +62,11 @@ crm_head('Prospects et clients');
           <li>
             <a href="/crm-fiche.php?id=<?= (int)$t['id'] ?>"><?= h($t['company']) ?></a>
             <span><?= h($t['next_action'] ?: 'Relancer') ?></span>
-            <span class="<?= $t['next_date'] < $today ? 'crm-late' : '' ?>"><?= $t['next_date'] === $today ? "Aujourd'hui" : h(crm_day($t['next_date'])) ?><?= $t['next_date'] < $today ? ' (en retard)' : '' ?></span>
+            <span class="<?= $t['next_date'] < $today ? 'crm-late' : '' ?>"><?php
+              if (!$t['next_date']) echo 'Date à définir';
+              elseif ($t['next_date'] === $today) echo "Aujourd'hui";
+              else echo h(crm_day($t['next_date'])) . ($t['next_date'] < $today ? ' (en retard)' : '');
+            ?></span>
           </li>
         <?php endforeach; ?>
       </ul>
