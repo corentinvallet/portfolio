@@ -89,12 +89,13 @@ crm_head('Prospects et clients');
     <?php if (!$list): ?>
       <p class="note">Aucune fiche.</p>
     <?php else: ?>
-      <ul class="crm-list">
+      <ul class="crm-list crm-table">
+        <li class="crm-cols"><span>Nom</span><span>Contact</span><span>Étape</span><span>Relance</span></li>
         <?php foreach ($list as $c): ?>
           <li>
             <a href="/crm-fiche.php?id=<?= (int)$c['id'] ?>"><?= h($c['company']) ?></a>
             <span><?= h(implode(' · ', array_filter([$c['contact'], $c['city']]))) ?></span>
-            <span><?= h(CRM_STAGES[$c['stage']] ?? $c['stage']) ?></span>
+            <span class="crm-date <?= $c['next_date'] && $c['next_date'] < $today ? 'crm-late' : '' ?>"><?= $c['next_date'] ? h(crm_day($c['next_date'])) : '–' ?></span>
           </li>
         <?php endforeach; ?>
       </ul>
