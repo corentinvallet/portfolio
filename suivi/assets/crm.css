@@ -159,3 +159,7 @@ textarea {
         content: "Relance : "
     }
 }
+
+.wrap {
+    max-width: none
+}
