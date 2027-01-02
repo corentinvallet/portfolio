@@ -179,3 +179,4 @@ textarea {
   .devis-line .devis-label{grid-column:1/-1}
   .devis-list li{grid-template-columns:1fr}
 }   
+.devis-line .devis-desc{grid-column:1/-1;order:1}

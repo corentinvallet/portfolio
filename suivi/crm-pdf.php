@@ -12,7 +12,7 @@ if (!$path || !is_file($path)) {
   exit('PDF introuvable.');
 }
 header('Content-Type: application/pdf');
-header('Content-Disposition: inline; filename="Devis-' . preg_replace('/[^0-9]/', '', $d['numero']) . '.pdf"');
+header('Content-Disposition: inline; filename="Devis-' . preg_replace('/[^A-Za-z0-9.-]/', '-', $d['numero']) . '.pdf"');
 header('Content-Length: ' . filesize($path));
 header('Cache-Control: private, no-store');
 header('X-Content-Type-Options: nosniff');

@@ -23,7 +23,11 @@ if (!$contact) crm_flash('/crm.php', 'error', 'Fiche introuvable.');
 $self  = $devis ? '/crm-devis.php?id=' . $id : '/crm-devis.php?contact=' . $contactId;
 $error = null;
 $lines = null;
-$head  = $devis ?: ['issued' => date('Y-m-d'), 'valid_until' => date('Y-m-d', strtotime('+30 days')), 'status' => 'brouillon'];
+$propose = $devis ? '' : devis_next_number(date('Y-m-d'));
+$head  = $devis ?: ['numero' => $propose, 'issued' => date('Y-m-d'), 'valid_until' => date('Y-m-d', strtotime('+30 days')), 'status' => 'brouillon',
+  'place'   => 'Prestation réalisée à distance',
+  'delay'   => "6 semaines à compter de la réception de l'acompte et des contenus.",
+  'payment' => 'Acompte de 30 % à la signature, solde à la livraison. Paiement par virement bancaire.'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   /* Envoi plus gros que la limite de PHP : $_POST arrive vide */
@@ -46,26 +50,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   if (!$issued || !$valid || $valid < $issued) $error = 'Vérifiez les dates : la fin de validité ne peut pas précéder l\'émission.';
   $head = ['issued' => crm_post('issued'), 'valid_until' => crm_post('valid_until'), 'status' => $status] + $head;
 
+  /* Numéro et textes du devis */
+  $texts = [];
+  foreach (['place' => 190, 'delay' => 500, 'payment' => 500] as $k => $max) $texts[$k] = mb_substr(crm_post($k), 0, $max);
+  $numero = crm_post('numero');
+  $head = ['numero' => $numero] + $texts + $head;
+  /* Nouveau devis dont le numéro proposé n'a pas été touché : recalculé à l'enregistrement */
+  if (!$devis && $issued && ($numero === '' || $numero === crm_post('numero_propose'))) $numero = devis_next_number($issued);
+  if (!preg_match('#^[A-Za-z0-9][A-Za-z0-9./-]{0,19}$#', $numero)) {
+    $error = 'Numéro invalide : 20 caractères maximum (lettres, chiffres, point, tiret ou barre oblique).';
+  } else {
+    $st = db()->prepare('SELECT COUNT(*) FROM crm_devis WHERE numero = ? AND id <> ?');
+    $st->execute([$numero, $id]);
+    if ($st->fetchColumn()) $error = "Le numéro $numero est déjà utilisé.";
+  }
+
   if (!$error) {
     $pdo = db();
     try {
       $pdo->beginTransaction();
+            $values = [$numero, $issued, $valid, $status, $texts['place'], $texts['delay'], $texts['payment']];
       if ($devis) {
-        $pdo->prepare('UPDATE crm_devis SET issued = ?, valid_until = ?, status = ? WHERE id = ?')
-            ->execute([$issued, $valid, $status, $id]);
+        $pdo->prepare('UPDATE crm_devis SET numero = ?, issued = ?, valid_until = ?, status = ?, place = ?, delay = ?, payment = ? WHERE id = ?')
+            ->execute([...$values, $id]);
         $savedId = $id;
-        $numero  = $devis['numero'];
         $pdo->prepare('DELETE FROM crm_devis_lignes WHERE devis_id = ?')->execute([$id]);
       } else {
-        $numero = devis_next_number($issued);
-        $pdo->prepare('INSERT INTO crm_devis (contact_id, numero, issued, valid_until, status) VALUES (?, ?, ?, ?, ?)')
-            ->execute([$contactId, $numero, $issued, $valid, $status]);
+        $pdo->prepare('INSERT INTO crm_devis (numero, issued, valid_until, status, place, delay, payment, contact_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+            ->execute([...$values, $contactId]);
         $savedId = (int)$pdo->lastInsertId();
       }
-      $ins = $pdo->prepare('INSERT INTO crm_devis_lignes (devis_id, position, label, kind, unit_price, quantity, discount, amount)
-                            VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+      $ins = $pdo->prepare('INSERT INTO crm_devis_lignes (devis_id, position, label, description, kind, unit_price, quantity, discount, amount)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
       foreach ($lines as $i => $l) {
-        $ins->execute([$savedId, $i + 1, $l['label'], $l['kind'], $l['unit_price'], $l['quantity'], $l['discount'], $l['amount']]);
+        $ins->execute([$savedId, $i + 1, $l['label'], $l['description'], $l['kind'], $l['unit_price'], $l['quantity'], $l['discount'], $l['amount']]);
       }
       $pdo->commit();
     } catch (Throwable $e) {
@@ -118,10 +136,15 @@ crm_head($title);
     <section class="panel">
       <h2>En-tête</h2>
       <div class="crm-grid">
+        <label>Numéro<input name="numero" maxlength="20" value="<?= h($head['numero']) ?>" required></label>
+        <input type="hidden" name="numero_propose" value="<?= h($propose) ?>">
         <label>Date d'émission<input type="date" name="issued" value="<?= h($head['issued']) ?>" required></label>
         <label>Fin de validité<input type="date" name="valid_until" value="<?= h($head['valid_until']) ?>" required></label>
         <label>Statut<select name="status"><?= crm_options(DEVIS_STATUS, $head['status']) ?></select></label>
         <label>PDF du devis (5 Mo maximum)<input type="file" name="pdf" accept="application/pdf"></label>
+        <label>Lieu d'exécution<input name="place" maxlength="190" value="<?= h($head['place']) ?>"></label>
+        <label>Délai d'exécution<textarea name="delay" rows="2" maxlength="500"><?= h($head['delay']) ?></textarea></label>
+        <label>Modalités de paiement<textarea name="payment" rows="2" maxlength="500"><?= h($head['payment']) ?></textarea></label>
       </div>
       <?php if (!empty($devis['pdf_file'])): ?>
         <p class="note"><a href="/crm-pdf.php?id=<?= $id ?>" target="_blank">Voir le PDF actuel ↗</a>. Un nouveau fichier le remplace.</p>
@@ -134,6 +157,7 @@ crm_head($title);
         <?php foreach ($lines as $l): ?>
           <div class="devis-line">
             <label class="devis-label">Libellé<input name="label[]" maxlength="255" value="<?= h($l['label']) ?>"></label>
+            <label class="devis-label devis-desc">Description<textarea name="description[]" rows="2" maxlength="1000"><?= h($l['description'] ?? '') ?></textarea></label>            
             <label>Type<select name="kind[]"><?= crm_options(DEVIS_KINDS, $l['kind']) ?></select></label>
             <label>Prix (€)<input name="price[]" inputmode="decimal" value="<?= h($val($l['unit_price'])) ?>"></label>
             <label>Quantité<input name="qty[]" inputmode="decimal" value="<?= h($val($l['quantity'])) ?>"></label>
@@ -151,6 +175,7 @@ crm_head($title);
       </div>
     </section>
     <button class="btn btn-primary" type="submit">Enregistrer le devis</button>
+    <?php if ($devis): ?><a class="btn btn-ghost devis-new" href="/crm-devis-print.php?id=<?= $id ?>" target="_blank">Éditer le devis (PDF)</a><?php endif; ?>
   </form>
 
   <?php if ($devis): ?>
@@ -181,6 +206,7 @@ crm_head($title);
       const row = box.querySelector('.devis-line').cloneNode(true);
       row.querySelectorAll('input').forEach(i => { i.value = i.name === 'qty[]' ? '1' : i.name === 'discount[]' ? '0' : ''; });
       row.querySelector('select').value = 'ponctuel';
+      row.querySelector('textarea').value = '';
       box.appendChild(row);
       row.querySelector('input').focus();
       totals();
