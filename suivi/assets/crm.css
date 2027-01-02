@@ -168,7 +168,7 @@ textarea {
 .devis-list li{grid-template-columns:1fr 1.4fr 1fr 1fr 60px}
 .devis-list .devis-pdf{font:400 14px Syne,sans-serif}
 .devis-new{display:inline-block;text-decoration:none}
-.devis-line{display:grid;grid-template-columns:3fr 1.6fr 1fr 1fr 1fr 1fr auto;gap:10px;align-items:end;padding:14px 0;border-top:1px solid var(--border)}
+.devis-line{display:grid;grid-template-columns:3fr 1.6fr 1fr 1fr 1fr 1fr auto;gap:10px;align-items:end}
 .devis-line label{display:grid;gap:6px;font:400 10.4px/1.4 "DM Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--text2)}
 .devis-line input,.devis-line select{width:100%;min-width:0}
 .devis-amount{display:grid;gap:12px;padding-bottom:8px;text-align:right}
