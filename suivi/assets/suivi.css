@@ -828,3 +828,20 @@ th.left {
     background: var(--surface);
   }
 }
+
+/* Un panneau par ligne de devis */
+.panel:has(#lines) {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0
+}
+
+.devis-line {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow: var(--card-shadow);
+  padding: 20px;
+  margin-bottom: 16px
+}
