@@ -4,6 +4,7 @@ require __DIR__ . '/../../suivi/lib/nav.php';
 require __DIR__ . '/../../suivi/lib/crm.php';
 require __DIR__ . '/../../suivi/lib/crm-devis.php';
 require __DIR__ . '/../../suivi/lib/crm-articles.php';
+require __DIR__ . '/../../suivi/lib/crm-modeles.php';
 require_admin();
 header('Cache-Control: no-store');
 
@@ -94,6 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $msg = "Devis $numero enregistré.";
+        if (isset($_POST['save_model'])) $msg .= modele_save($texts, $lines);
     if ($pdfTmp) {
       $dir  = devis_pdf_dir();
       $file = 'devis-' . $savedId . '.pdf';
@@ -115,6 +117,7 @@ if ($lines === null) {
     $lines = $st->fetchAll();
   }
 }
+if (!$devis && $_SERVER['REQUEST_METHOD'] === 'GET') [$head, $lines] = modele_apply($head, $lines);
 if (!$lines) $lines = [['label' => '', 'kind' => 'ponctuel', 'unit_price' => '', 'quantity' => 1, 'discount' => 0]];
 
 /* 1250.00 → 1250 ; 12.50 → 12,50 */
@@ -131,6 +134,7 @@ crm_head($title);
   <div class="eyebrow"><a href="/crm-fiche.php?id=<?= $contactId ?>"><?= h($contact['company']) ?></a></div>
   <h1><?= h($title) ?></h1>
   <?php crm_show_flash($flash); ?>
+  <?php if (!$devis) modele_picker($contactId); ?>
 
   <form method="post" enctype="multipart/form-data">
     <input type="hidden" name="csrf" value="<?= $token ?>">
@@ -178,6 +182,7 @@ crm_head($title);
     </section>
     <button class="btn btn-primary" type="submit">Enregistrer le devis</button>
     <?php if ($devis): ?><a class="btn btn-ghost devis-new" href="/crm-devis-print.php?id=<?= $id ?>" target="_blank">Éditer le devis (PDF)</a><?php endif; ?>
+    <?php modele_save_box(); ?>
   </form>
 
   <?php if ($devis): ?>
