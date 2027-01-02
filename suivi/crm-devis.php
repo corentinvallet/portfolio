@@ -3,6 +3,7 @@ require __DIR__ . '/../../suivi/lib/auth.php';
 require __DIR__ . '/../../suivi/lib/nav.php';
 require __DIR__ . '/../../suivi/lib/crm.php';
 require __DIR__ . '/../../suivi/lib/crm-devis.php';
+require __DIR__ . '/../../suivi/lib/crm-articles.php';
 require_admin();
 header('Cache-Control: no-store');
 
@@ -167,6 +168,7 @@ crm_head($title);
           </div>
         <?php endforeach; ?>
       </div>
+      <?php devis_article_picker(); ?>      
       <button type="button" class="btn btn-ghost btn-sm" id="add-line">Ajouter une ligne</button>
       <div class="devis-totals">
         <div>Total ponctuel : <strong id="total-once"></strong></div>
