@@ -224,4 +224,27 @@ crm_head($title);
     totals();
   })();
   </script>
+    <style>
+    .devis-move{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
+    .devis-line:first-child .move-up,.devis-line:last-child .move-down{visibility:hidden}
+  </style>
+  <script>
+  (() => {
+    const box = document.getElementById('lines');
+    box.querySelectorAll('.devis-line').forEach(row => {
+      row.insertAdjacentHTML('afterbegin',
+        '<div class="devis-move">' +
+        '<button type="button" class="btn btn-ghost btn-sm move-up">↑ Monter</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm move-down">↓ Descendre</button>' +
+        '</div>');
+    });
+    box.addEventListener('click', e => {
+      const btn = e.target.closest('.move-up, .move-down');
+      if (!btn) return;
+      const row = btn.closest('.devis-line');
+      if (btn.classList.contains('move-up')) row.previousElementSibling?.before(row);
+      else row.nextElementSibling?.after(row);
+    });
+  })();
+  </script>
 <?php crm_foot();
